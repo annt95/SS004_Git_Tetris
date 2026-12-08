@@ -75,6 +75,65 @@ void draw(){
         for (int j = 0 ; j < W ; j++) cout<<board[i][j];
 }
 
+// Kiểm tra ma trận sau khi xoay
+bool canPlace(const char shape[4][4], int newX, int newY) {
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++) {
+            if (shape[i][j] != ' ') {
+                int xt = newX + j;
+                int yt = newY + i;
+
+                if (xt < 1 || xt >= W - 1 ||
+                    yt < 1 || yt >= H - 1)
+                    return false;
+
+                if (board[yt][xt] != ' ')
+                    return false;
+            }
+        }
+    }
+    return true;
+}
+
+void rotateBlock() {
+    char rotated[4][4];
+
+    // Xoay ma trận
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++) {
+            rotated[j][3 - i] = blocks[b][i][j];
+        }
+    }
+
+    int newX = x;
+
+    // Thử xoay tại vị trí hiện tại
+    if (canPlace(rotated, x, y)) {
+        // Giu nguyen vi tri
+    }
+    // Dịch sang trái nếu va chạm
+    else if (canPlace(rotated, x - 1, y)) {
+        newX = x - 1;
+    }
+    // Dịch sang phải nếu va chạm
+    else if (canPlace(rotated, x + 1, y)) {
+        newX = x + 1;
+    }
+    // Không xoay
+    else {
+        return;
+    }
+
+    // Cập nhật ma trận
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++) {
+            blocks[b][i][j] = rotated[i][j];
+        }
+    }
+
+    x = newX;
+}
+
 int main()
 {
     srand(time(0));
@@ -87,6 +146,7 @@ int main()
             if (c == 'a' && canMove(-1,0)) x--;
             if (c == 'd' && canMove( 1,0)) x++;
             if (c == 'x' && canMove( 0,1)) y++;
+            if (c == 'w') rotateBlock(); // xoay khối
             if (c == 'q') break;
         }
         if (canMove(0,1)) y++;
