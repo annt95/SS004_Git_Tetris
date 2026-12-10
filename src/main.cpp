@@ -1,4 +1,6 @@
 #include <iostream>
+#include <memory>
+#include "block.hpp"
 
 // ===== Đọc phím đa nền tảng =====
 // coPhimNhan(): trả về true nếu đang có phím chờ đọc (không chặn).
@@ -75,44 +77,14 @@ using namespace std;
 #define W 15
 char board[H][W] = {};
 
-int x, y, b;
-// char cur[4][4]; // khối đang rơi (bản sao của mẫu, xoay không làm hỏng mẫu)
-char blocks[][4][4] = {
-    {{' ', 'I', ' ', ' '},
-     {' ', 'I', ' ', ' '},
-     {' ', 'I', ' ', ' '},
-     {' ', 'I', ' ', ' '}}, // I
-    {{' ', ' ', ' ', ' '},
-     {' ', 'O', 'O', ' '},
-     {' ', 'O', 'O', ' '},
-     {' ', ' ', ' ', ' '}}, // O
-    {{' ', ' ', ' ', ' '},
-     {' ', 'T', ' ', ' '},
-     {'T', 'T', 'T', ' '},
-     {' ', ' ', ' ', ' '}}, // T
-    {{' ', ' ', ' ', ' '},
-     {' ', 'S', 'S', ' '},
-     {'S', 'S', ' ', ' '},
-     {' ', ' ', ' ', ' '}}, // S
-    {{' ', ' ', ' ', ' '},
-     {'Z', 'Z', ' ', ' '},
-     {' ', 'Z', 'Z', ' '},
-     {' ', ' ', ' ', ' '}}, // Z
-    {{' ', ' ', ' ', ' '},
-     {'J', ' ', ' ', ' '},
-     {'J', 'J', 'J', ' '},
-     {' ', ' ', ' ', ' '}}, // J
-    {{' ', ' ', ' ', ' '},
-     {' ', ' ', 'L', ' '},
-     {'L', 'L', 'L', ' '},
-     {' ', ' ', ' ', ' '}} // L
-};
+int x, y;
+std::unique_ptr<Block> block;
 
 bool canMove(int dx, int dy)
 {
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
-            if (blocks[b][i][j] != ' ')
+            if (block->shape()[i][j] != ' ')
             {
                 int xt = x + j + dx;
                 int yt = y + i + dy;
@@ -127,14 +99,14 @@ void block2Board()
 {
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
-            if (blocks[b][i][j] != ' ')
-                board[y + i][x + j] = blocks[b][i][j];
+            if (block->shape()[i][j] != ' ')
+                board[y + i][x + j] = block->shape()[i][j];
 }
 void boardDelBlock()
 {
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
-            if (blocks[b][i][j] != ' ')
+            if (block->shape()[i][j] != ' ')
                 board[y + i][x + j] = ' ';
 }
 void initBoard()
@@ -189,40 +161,9 @@ int removeLine()
     return cnt;
 }
 
-// ===== [XOAY KHỐI] tuần 2 - SV4 (chỉ thêm mới, không sửa code có sẵn) =====
-
-// Bản gốc của các khối. rotateBlock() xoay thẳng trên blocks[b] (để canMove,
-// block2Board, boardDelBlock tự dùng hướng mới), nên phải khôi phục mẫu gốc
-// trước khi sinh khối mới, nếu không khối sau sẽ xuất hiện theo hướng đã xoay.
-static char blocksGoc[7][4][4];
-static bool daLuuMauGoc = false;
-
-// Lưu bản gốc 1 lần, gọi trước lần xoay đầu tiên (lúc đó blocks chưa bị đổi).
-void luuMauGoc()
-{
-    if (daLuuMauGoc)
-        return;
-    memcpy(blocksGoc, blocks, sizeof(blocksGoc));
-    daLuuMauGoc = true;
-}
-// Trả mọi khối về hướng ban đầu. Gọi ngay trước khi sinh khối mới.
-void khoiPhucMau()
-{
-    if (daLuuMauGoc)
-        memcpy(blocks, blocksGoc, sizeof(blocks));
-}
-
-// Xoay ma trận 4x4 một góc 90° theo chiều kim đồng hồ: src -> dst
-void rotateMatrix90(const char src[4][4], char dst[4][4])
-{
-    for (int i = 0; i < 4; i++)
-        for (int j = 0; j < 4; j++)
-            dst[j][3 - i] = src[i][j];
-}
-
 // Ma trận shape đặt tại (newX, newY) có hợp lệ không (không tràn biên, không đè khối khác).
 // Gọi sau boardDelBlock() nên khối hiện tại không tự va chạm với chính nó.
-bool canPlace(const char shape[4][4], int newX, int newY)
+bool canPlace(const Block::Shape& shape, int newX, int newY)
 {
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
@@ -242,21 +183,20 @@ bool canPlace(const char shape[4][4], int newX, int newY)
 // Dịch 2 ô cần cho khối I: nằm dọc sát tường phải thì phải lùi 2 ô mới xoay ngang được.
 bool rotateBlock()
 {
-    luuMauGoc();
-    char rotated[4][4];
-    rotateMatrix90(blocks[b], rotated);
+    const Block::Shape originalShape = block->shape();
+    block->rotate();
 
     const int kicks[] = {0, -1, 1, -2, 2};
     for (int k = 0; k < 5; k++)
     {
         int nx = x + kicks[k];
-        if (canPlace(rotated, nx, y))
+        if (canPlace(block->shape(), nx, y))
         {
-            memcpy(blocks[b], rotated, sizeof(rotated));
             x = nx;
             return true;
         }
     }
+    block->restoreShape(originalShape);
     return false; // va chạm hết các trường hợp: giữ nguyên khối
 }
 // ===== Hết phần xoay khối =====
@@ -266,7 +206,7 @@ int main()
     srand(time(0));
     x = 5;
     y = 0;
-    b = rand() % 7;
+    block = createBlock(rand() % 7);
     initBoard();
     int tocDo = 500;
     cout << "\033[2J"; // xóa màn hình 1 lần đầu
@@ -300,10 +240,9 @@ int main()
             tocDo -= 30 * soHangXoa;
             if (tocDo < 100)
                 tocDo = 100;
-            khoiPhucMau(); // Trả lại hướng gốc cho mảng blocks trước khi sinh khối mới
+            block = createBlock(rand() % 7);
             x = 5;
             y = 0;
-            b = rand() % 7;
         }
         block2Board();
         draw(tocDo);

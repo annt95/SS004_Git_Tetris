@@ -46,7 +46,32 @@ c++ -std=c++17 -Isrc src/main.cpp src/board.cpp -o tetris
 
 - `a`: sang trái; `d`: sang phải.
 - `x`: di chuyển xuống một ô.
+- `w`: xoay khối theo chiều kim đồng hồ; khối O giữ nguyên.
 - `q`: thoát.
 
-Khối tự rơi mỗi 0,5 giây. Hàng đầy được xóa và trò chơi kết thúc khi
-không còn chỗ xuất hiện khối mới. Phiên bản này chưa hỗ trợ xoay khối.
+Khối tự rơi, bắt đầu mỗi 500 ms. Mỗi hàng được xóa làm khối rơi nhanh hơn; cấp độ
+hiện tại được hiển thị trên màn hình. Trò chơi kết thúc khi không còn chỗ xuất hiện
+khối mới.
+
+## Mô hình khối
+
+Mỗi khối là một đối tượng dẫn xuất từ `Block`. Lời gọi ảo `rotate()` chọn cách xoay
+theo loại khối; khối O không đổi hướng, còn các khối khác xoay ma trận 4x4.
+
+```mermaid
+classDiagram
+	class Block {
+		<<abstract>>
+		-Shape shape_
+		+rotate() void
+		+shape() Shape
+		+restoreShape(shape) void
+	}
+	Block <|-- IBlock
+	Block <|-- OBlock
+	Block <|-- TBlock
+	Block <|-- SBlock
+	Block <|-- ZBlock
+	Block <|-- JBlock
+	Block <|-- LBlock
+```
