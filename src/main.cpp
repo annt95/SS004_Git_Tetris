@@ -273,9 +273,9 @@ bool spawnBlock()
 {
     x = 5;
     y = 0;
-    block = createBlock(rand() % 7);
-    b = rand() % 7;
-    if (b == 0)
+    int loai = rand() % 7;
+    block = createBlock(loai);
+    if (loai == 0)
         y = 1; // khối I có ô ở hàng 0 của mẫu, để y = 0 sẽ đè lên viền trên
     return canMove(0, 0);
 }
@@ -324,10 +324,6 @@ int main()
             tocDo -= 30 * soHangXoa;
             if (tocDo < 100)
                 tocDo = 100;
-            block = createBlock(rand() % 7);
-            x = 5;
-            y = 0;
-            khoiPhucMau(); // Trả lại hướng gốc cho mảng blocks trước khi sinh khối mới
             if (!spawnBlock())
             {
                 gameOver = true;
