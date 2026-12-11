@@ -146,25 +146,33 @@ void initBoard()
             else
                 board[i][j] = ' ';
 }
-const char* getColor(char c)
+const char *getColor(char c)
 {
     switch (c)
     {
-        case 'I': return "\033[36m"; // cyan
-        case 'O': return "\033[33m"; // vàng
-        case 'T': return "\033[35m"; // tím
-        case 'S': return "\033[32m"; // xanh lá
-        case 'Z': return "\033[31m"; // đỏ
-        case 'J': return "\033[34m"; // xanh dương
-        case 'L': return "\033[37m"; // trắng
-        default:  return "";
+    case 'I':
+        return "\033[36m"; // cyan
+    case 'O':
+        return "\033[33m"; // vàng
+    case 'T':
+        return "\033[35m"; // tím
+    case 'S':
+        return "\033[32m"; // xanh lá
+    case 'Z':
+        return "\033[31m"; // đỏ
+    case 'J':
+        return "\033[34m"; // xanh dương
+    case 'L':
+        return "\033[37m"; // trắng
+    default:
+        return "";
     }
 }
 void draw(int tocDo)
 {
     cout << "\033[H"; // đưa con trỏ về góc trên trái (Phần 2)
     cout << "=== TETRIS ===" << endl;
-    cout << "a/d: trai/phai, x: xuong, q: thoat" << endl;
+    cout << "a/d: trai/phai, x: xuong, q: thoat, p: tam dung" << endl;
     for (int i = 0; i < H; i++, cout << endl)
         for (int j = 0; j < W; j++)
         {
@@ -203,7 +211,7 @@ int removeLine()
     return cnt;
 }
 
-// ===== [XOAY KHỐI] tuần 2 - SV4 (chỉ thêm mới, không sửa code có sẵn) =====
+// ===== [XOAY KHỐI] =====
 
 // Bản gốc của các khối. rotateBlock() xoay thẳng trên blocks[b] (để canMove,
 // block2Board, boardDelBlock tự dùng hướng mới), nên phải khôi phục mẫu gốc
@@ -291,11 +299,21 @@ struct GameStats
         int diemHang = 0;
         switch (soHangXoa)
         {
-            case 1: diemHang = 100; break;
-            case 2: diemHang = 300; break;
-            case 3: diemHang = 500; break;
-            case 4: diemHang = 800; break;
-            default: diemHang = 800; break;
+        case 1:
+            diemHang = 100;
+            break;
+        case 2:
+            diemHang = 300;
+            break;
+        case 3:
+            diemHang = 500;
+            break;
+        case 4:
+            diemHang = 800;
+            break;
+        default:
+            diemHang = 800;
+            break;
         }
         score += diemHang * level;
         lines += soHangXoa;
@@ -338,6 +356,54 @@ bool spawnBlock()
         y = 1; // khối I có ô ở hàng 0 của mẫu, để y = 0 sẽ đè lên viền trên
     return canMove(0, 0);
 }
+// ===== [TẠM DỪNG] =====
+// Vẽ khung PAUSED đè lên giữa ô chơi. Dòng 1-2 là tiêu đề, bảng bắt đầu từ dòng 3;
+// mỗi ô rộng 2 ký tự nên lòng bảng (bỏ viền) là cột 3..28 (26 ký tự).
+void veKhungTamDung()
+{
+    const int dongDau = 9, cotTrai = 3, rong = 26, soDong = 7;
+    for (int d = 0; d < soDong; d++) // xóa nền để khối phía sau không lẫn vào chữ
+    {
+        cout << "\033[" << dongDau + d << ";" << cotTrai << "H";
+        for (int k = 0; k < rong; k++)
+            cout << ' ';
+    }
+    cout << "\033[" << dongDau + 1 << ";9H\033[1;36m||  PAUSED  ||\033[0m";
+    cout << "\033[" << dongDau + 2 << ";8H----------------";
+    cout << "\033[" << dongDau + 4 << ";10H\033[1;36mP\033[0m  Tiep tuc";
+    cout << "\033[" << dongDau + 5 << ";10H\033[1;36mQ\033[0m  Thoat";
+    cout << "\033[25;1H" << flush;
+}
+
+// Dừng game cho tới khi bấm P lần nữa (tiếp tục) hoặc q (thoát).
+bool tamDung(int tocDo)
+{
+    block2Board();
+    draw(tocDo);
+    veKhungTamDung();
+    bool thoat = false;
+    while (true)
+    {
+        if (coPhimNhan())
+        {
+            char k = docPhim();
+            if (k == 'p' || k == 'P')
+                break;
+            if (k == 'q' || k == 'Q')
+            {
+                thoat = true;
+                break;
+            }
+            // phím khác: bỏ qua, không cho di chuyển/xoay khi đang dừng
+        }
+        else
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+    boardDelBlock(); // trả về trạng thái đầu vòng lặp; draw() tiếp theo sẽ vẽ đè xóa khung PAUSED
+    return thoat;
+}
+// ===== Hết phần tạm dừng =====
+
 int main()
 {
     batCheDoRaw();
@@ -370,6 +436,14 @@ int main()
             } // [HARD DROP] Space
             if (c == 'q')
                 break;
+            if (c == 'p' || c == 'P')
+            {
+                if (tamDung(tocDo)) // [TẠM DỪNG]
+                {
+                    c = 'q'; // thoát: để đoạn `if (c == 'q') break;` bên dưới thoát vòng lặp game
+                    break;
+                }
+            }
         }
         if (c == 'q')
             break; // thoát vòng lặp game
