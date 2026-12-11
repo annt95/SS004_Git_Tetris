@@ -391,13 +391,25 @@ int main()
             }
         }
         block2Board();
-        draw(tocDo);                
-        cout << "Diem: " << gameStats.score << "    " << endl; 
-        std::this_thread::sleep_for(std::chrono::milliseconds(tocDo)); 
+        draw(tocDo);
+        cout << "Score: " << gameStats.score
+             << "   Level: " << gameStats.level
+             << "   Lines: " << gameStats.lines << "    " << endl;
+        std::this_thread::sleep_for(std::chrono::milliseconds(tocDo));
     }
     if (gameOver)
     {
-        // TODO: hiện màn hình GAME OVER (Phương Anh)
+        cout << "\033[2J\033[H";
+        cout << "=== GAME OVER ===" << endl;
+        cout << "Score: " << gameStats.score << endl;
+        cout << "Level: " << gameStats.level << endl;
+        cout << "Lines: " << gameStats.lines << endl;
+        cout << "Nhan phim bat ky de thoat..." << endl;
+        cout.flush();
+        while (coPhimNhan() && docPhim() != 0)
+        {
+        }
+        docPhim();
     }
     return 0;
 }
