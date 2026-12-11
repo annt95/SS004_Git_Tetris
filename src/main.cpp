@@ -118,6 +118,20 @@ void initBoard()
             else
                 board[i][j] = ' ';
 }
+const char* getColor(char c)
+{
+    switch (c)
+    {
+        case 'I': return "\033[36m"; // cyan
+        case 'O': return "\033[33m"; // vàng
+        case 'T': return "\033[35m"; // tím
+        case 'S': return "\033[32m"; // xanh lá
+        case 'Z': return "\033[31m"; // đỏ
+        case 'J': return "\033[34m"; // xanh dương
+        case 'L': return "\033[37m"; // trắng
+        default:  return "";
+    }
+}
 void draw(int tocDo)
 {
     cout << "\033[H"; // đưa con trỏ về góc trên trái (Phần 2)
@@ -131,9 +145,9 @@ void draw(int tocDo)
             else if (board[i][j] == ' ')
                 cout << "  "; // ô trống
             else
-                cout << "[]"; // ô khối
+                cout << getColor(board[i][j]) << "[]" << "\033[0m"; // ô khối có màu
         }
-        cout << "Cap do: " << (500 - tocDo) / 30 + 1 << endl;
+    cout << "Cap do: " << (500 - tocDo) / 30 + 1 << endl;
 }
 int removeLine()
 {
@@ -200,16 +214,80 @@ bool rotateBlock()
     return false; // va chạm hết các trường hợp: giữ nguyên khối
 }
 // ===== Hết phần xoay khối =====
+
+// ===== [TÍNH ĐIỂM] =====
+struct GameStats
+{
+    int score = 0;
+    int level = 1;
+    int lines = 0;
+
+    // Cộng điểm khi xóa hàng: 1/2/3/4 hàng = 100/300/500/800 * level.
+    // Cứ 10 hàng đã xóa thì lên 1 level.
+    void addLines(int soHangXoa)
+    {
+        if (soHangXoa <= 0)
+            return;
+        int diemHang = 0;
+        switch (soHangXoa)
+        {
+            case 1: diemHang = 100; break;
+            case 2: diemHang = 300; break;
+            case 3: diemHang = 500; break;
+            case 4: diemHang = 800; break;
+            default: diemHang = 800; break;
+        }
+        score += diemHang * level;
+        lines += soHangXoa;
+        level = lines / 10 + 1;
+    }
+
+    // Cộng điểm thưởng khi hard drop (2 điểm mỗi ô rơi thẳng xuống).
+    void addHardDrop(int soO)
+    {
+        if (soO > 0)
+            score += soO * 2;
+    }
+};
+GameStats gameStats;
+// ===== Hết phần tính điểm =====
+
+// ===== [HARD DROP] =====
+// Cho khối đang rơi xuống thẳng đáy. Trả về số ô đã rơi.
+// Gọi sau boardDelBlock() (đầu vòng lặp) nên khối không tự va chạm với chính nó.
+int hardDrop()
+{
+    int soO = 0;
+    while (canMove(0, 1))
+    {
+        y++;
+        soO++;
+    }
+    gameStats.addHardDrop(soO);
+    return soO;
+}
+// ===== Hết phần hard drop =====
+
+// Sinh khối mới ở trên cùng, trả về false nếu chỗ sinh đã bị chiếm (game over)
+bool spawnBlock()
+{
+    x = 5;
+    y = 0;
+    block = createBlock(rand() % 7);
+    b = rand() % 7;
+    if (b == 0)
+        y = 1; // khối I có ô ở hàng 0 của mẫu, để y = 0 sẽ đè lên viền trên
+    return canMove(0, 0);
+}
 int main()
 {
     batCheDoRaw();
     srand(time(0));
-    x = 5;
-    y = 0;
-    block = createBlock(rand() % 7);
     initBoard();
+    spawnBlock();
     int tocDo = 500;
     cout << "\033[2J"; // xóa màn hình 1 lần đầu
+    bool gameOver = false;
     while (1)
     {
         boardDelBlock();
@@ -226,6 +304,11 @@ int main()
                 y++;
             if (c == 'w' || c == 'W' || c == 'u' || c == 'U')
                 rotateBlock(); // [XOAY KHỐI] cả khi bật Caps Lock
+            if (c == ' ')
+            {
+                hardDrop();
+                break;
+            } // [HARD DROP] Space
             if (c == 'q')
                 break;
         }
@@ -237,16 +320,40 @@ int main()
         {
             block2Board();
             int soHangXoa = removeLine();
+            gameStats.addLines(soHangXoa);
             tocDo -= 30 * soHangXoa;
             if (tocDo < 100)
                 tocDo = 100;
             block = createBlock(rand() % 7);
             x = 5;
             y = 0;
+            khoiPhucMau(); // Trả lại hướng gốc cho mảng blocks trước khi sinh khối mới
+            if (!spawnBlock())
+            {
+                gameOver = true;
+                break;
+            }
         }
         block2Board();
         draw(tocDo);
+        cout << "Score: " << gameStats.score
+             << "   Level: " << gameStats.level
+             << "   Lines: " << gameStats.lines << "    " << endl;
         std::this_thread::sleep_for(std::chrono::milliseconds(tocDo));
+    }
+    if (gameOver)
+    {
+        cout << "\033[2J\033[H";
+        cout << "=== GAME OVER ===" << endl;
+        cout << "Score: " << gameStats.score << endl;
+        cout << "Level: " << gameStats.level << endl;
+        cout << "Lines: " << gameStats.lines << endl;
+        cout << "Nhan phim bat ky de thoat..." << endl;
+        cout.flush();
+        while (coPhimNhan() && docPhim() != 0)
+        {
+        }
+        docPhim();
     }
     return 0;
 }

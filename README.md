@@ -13,7 +13,7 @@ Trò chơi xếp hình chạy trong terminal, phát triển từ mã C++ ban đ�
 | Nguyễn Hữu Trương    | 26730143 | [26730143](https://github.com/26730143)        |
 | Nguyễn Minh Tiến     | 26730137 | [UIT26730137](https://github.com/UIT26730137)  |
 | Đặng Thị Phương Anh  | 26730085 | [26730085](https://github.com/26730085)        |
-| Lê Châu Toàn         | 26730139 | [UIT26730137](https://github.com/UIT26730137)  |
+| Lê Châu Toàn         | 26730139 | [ctoanlc](https://github.com/ctoanlc)  |
 
 
 ## Yêu cầu
