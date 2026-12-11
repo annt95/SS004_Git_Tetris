@@ -6,3 +6,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_executable(tetris src/main.cpp)
+
+include(CTest)
+if(BUILD_TESTING)
+	add_executable(block_tests tests/blocks_test.cpp)
+	target_include_directories(block_tests PRIVATE src)
+	add_test(NAME block_tests COMMAND block_tests)
+endif()
