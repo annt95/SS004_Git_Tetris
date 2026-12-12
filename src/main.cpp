@@ -144,7 +144,7 @@ void draw(int tocDo)
 {
     cout << "\033[H"; // đưa con trỏ về góc trên trái (Phần 2)
     cout << "=== TETRIS ===" << endl;
-    cout << "a/d: trai/phai, x: xuong, q: thoat, p: tam dung" << endl;
+    cout << "a/d: trai/phai, w: xoay, x: xuong, Space: roi nhanh, p: tam dung, q: thoat" << endl;
     for (int i = 0; i < H; i++, cout << endl)
         for (int j = 0; j < W; j++)
         {
