@@ -144,7 +144,7 @@ void draw(int tocDo)
 {
     cout << "\033[H"; // đưa con trỏ về góc trên trái (Phần 2)
     cout << "=== TETRIS ===" << endl;
-    cout << "a/d: trai/phai, x: xuong, q: thoat, p: tam dung" << endl;
+    cout << "a/d: trai/phai, w: xoay, x: xuong, Space: roi nhanh, p: tam dung, q: thoat" << endl;
     for (int i = 0; i < H; i++, cout << endl)
         for (int j = 0; j < W; j++)
         {
@@ -286,6 +286,15 @@ int hardDrop()
 }
 // ===== Hết phần hard drop =====
 
+// Bỏ hết phím đang chờ trong bộ đệm (dùng sau hard drop).
+// "docPhim() != 0" để tránh lặp vô hạn trên Linux khi read() thất bại.
+void xaBoDemPhim()
+{
+    while (coPhimNhan() && docPhim() != 0)
+    {
+    }
+}
+
 // Sinh khối mới ở trên cùng, trả về false nếu chỗ sinh đã bị chiếm (game over)
 bool spawnBlock()
 {
@@ -345,6 +354,7 @@ bool tamDung(int tocDo)
 }
 // ===== Hết phần tạm dừng =====
 
+
 int main()
 {
     batCheDoRaw();
@@ -373,6 +383,7 @@ int main()
             if (c == ' ')
             {
                 hardDrop();
+                xaBoDemPhim();   // không để phím cũ rơi sang khối mới
                 break;
             } // [HARD DROP] Space
             if (c == 'q')
