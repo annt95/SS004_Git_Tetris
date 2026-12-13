@@ -1,5 +1,9 @@
 #include <iostream>
 #include <memory>
+#include <cstdlib>
+#include <ctime>
+#include <thread>
+#include <chrono>
 #include "block.hpp"
 
 // ===== Đọc phím đa nền tảng =====
@@ -8,8 +12,6 @@
 // batCheDoRaw(): chuẩn bị terminal để đọc phím ngay, gọi 1 lần đầu main().
 #ifdef _WIN32
 #include <conio.h>
-#include <thread>
-#include <chrono>
 #include <windows.h>
 
 // Windows: console đã đọc phím ngay, không cần làm gì.
@@ -24,7 +26,6 @@ bool coPhimNhan() { return _kbhit() != 0; }
 char docPhim() { return (char)_getch(); }
 
 #else
-#include <cstdlib>
 #include <termios.h>
 #include <unistd.h>
 #include <sys/select.h>
