@@ -186,7 +186,7 @@ int removeLine()
 
 // Ma trận shape đặt tại (newX, newY) có hợp lệ không (không tràn biên, không đè khối khác).
 // Gọi sau boardDelBlock() nên khối hiện tại không tự va chạm với chính nó.
-bool canPlace(const Block::Shape& shape, int newX, int newY)
+bool canPlace(const Block::Shape &shape, int newX, int newY)
 {
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
@@ -355,7 +355,6 @@ bool tamDung(int tocDo)
 }
 // ===== Hết phần tạm dừng =====
 
-
 int main()
 {
     batCheDoRaw();
@@ -373,21 +372,21 @@ int main()
         while (coPhimNhan())
         {
             c = docPhim();
-            if (c == 'a' && canMove(-1, 0))
+            if ((c == 'a' || c == 'A') && canMove(-1, 0))
                 x--;
-            if (c == 'd' && canMove(1, 0))
+            if ((c == 'd' || c == 'D') && canMove(1, 0))
                 x++;
-            if (c == 'x' && canMove(0, 1))
+            if ((c == 'x' || c == 'X') && canMove(0, 1))
                 y++;
             if (c == 'w' || c == 'W' || c == 'u' || c == 'U')
                 rotateBlock(); // [XOAY KHỐI] cả khi bật Caps Lock
             if (c == ' ')
             {
                 hardDrop();
-                xaBoDemPhim();   // không để phím cũ rơi sang khối mới
+                xaBoDemPhim(); // không để phím cũ rơi sang khối mới
                 break;
             } // [HARD DROP] Space
-            if (c == 'q')
+            if (c == 'q' || c == 'Q')
                 break;
             if (c == 'p' || c == 'P')
             {
@@ -398,7 +397,7 @@ int main()
                 }
             }
         }
-        if (c == 'q')
+        if (c == 'q' || c == 'Q')
             break; // thoát vòng lặp game
         if (canMove(0, 1))
             y++;
