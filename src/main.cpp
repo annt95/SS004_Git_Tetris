@@ -372,11 +372,11 @@ int main()
         while (coPhimNhan())
         {
             c = docPhim();
-            if (c == 'a' || c == 'A' && canMove(-1, 0))
+            if ((c == 'a' || c == 'A') && canMove(-1, 0))
                 x--;
-            if (c == 'd' || c == 'D' && canMove(1, 0))
+            if ((c == 'd' || c == 'D') && canMove(1, 0))
                 x++;
-            if (c == 'x' || c == 'X' && canMove(0, 1))
+            if ((c == 'x' || c == 'X') && canMove(0, 1))
                 y++;
             if (c == 'w' || c == 'W' || c == 'u' || c == 'U')
                 rotateBlock(); // [XOAY KHỐI] cả khi bật Caps Lock
@@ -392,12 +392,12 @@ int main()
             {
                 if (tamDung(tocDo)) // [TẠM DỪNG]
                 {
-                    c = 'q' || c == 'Q'; // thoát: để đoạn `if (c == 'q') break;` bên dưới thoát vòng lặp game
+                    c = 'q'; // thoát: để đoạn `if (c == 'q') break;` bên dưới thoát vòng lặp game
                     break;
                 }
             }
         }
-        if (c == 'q')
+        if (c == 'q' || c == 'Q')
             break; // thoát vòng lặp game
         if (canMove(0, 1))
             y++;
