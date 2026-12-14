@@ -156,7 +156,7 @@ void draw(int tocDo)
             else
                 cout << getColor(board[i][j]) << "[]" << "\033[0m"; // ô khối có màu
         }
-    cout << "Cap do: " << (500 - tocDo) / 30 + 1 << endl;
+    cout << "Cap do: " << gameStats.level << endl;
 }
 int removeLine()
 {
