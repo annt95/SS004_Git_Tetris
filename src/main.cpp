@@ -141,7 +141,7 @@ const char *getColor(char c)
         return "";
     }
 }
-void draw(int tocDo)
+void draw(int diem, int capDo, int soHang)
 {
     cout << "\033[H"; // đưa con trỏ về góc trên trái (Phần 2)
     cout << "=== TETRIS ===" << endl;
@@ -156,7 +156,8 @@ void draw(int tocDo)
             else
                 cout << getColor(board[i][j]) << "[]" << "\033[0m"; // ô khối có màu
         }
-    cout << "Cap do: " << gameStats.level << endl;
+    // thêm khoảng trắng cuối dòng để xóa chữ số thừa của khung hình trước
+    cout << "Diem: " << diem << "   Cap do: " << capDo << "   So hang: " << soHang << "    " << endl;
 }
 int removeLine()
 {
@@ -308,7 +309,7 @@ bool spawnBlock()
     return canMove(0, 0);
 }
 // ===== [TẠM DỪNG] =====
-// Vẽ khung PAUSED đè lên giữa ô chơi. Dòng 1-2 là tiêu đề, bảng bắt đầu từ dòng 3;
+// Vẽ khung TAM DUNG đè lên giữa ô chơi. Dòng 1-2 là tiêu đề, bảng bắt đầu từ dòng 3;
 // mỗi ô rộng 2 ký tự nên lòng bảng (bỏ viền) là cột 3..28 (26 ký tự).
 void veKhungTamDung()
 {
@@ -319,7 +320,7 @@ void veKhungTamDung()
         for (int k = 0; k < rong; k++)
             cout << ' ';
     }
-    cout << "\033[" << dongDau + 1 << ";9H\033[1;36m||  PAUSED  ||\033[0m";
+    cout << "\033[" << dongDau + 1 << ";9H\033[1;36m|| TAM DUNG ||\033[0m";
     cout << "\033[" << dongDau + 2 << ";8H----------------";
     cout << "\033[" << dongDau + 4 << ";10H\033[1;36mP\033[0m  Tiep tuc";
     cout << "\033[" << dongDau + 5 << ";10H\033[1;36mQ\033[0m  Thoat";
@@ -327,10 +328,10 @@ void veKhungTamDung()
 }
 
 // Dừng game cho tới khi bấm P lần nữa (tiếp tục) hoặc q (thoát).
-bool tamDung(int tocDo)
+bool tamDung()
 {
     block2Board();
-    draw(tocDo);
+    draw(gameStats.score, gameStats.level, gameStats.lines);
     veKhungTamDung();
     bool thoat = false;
     while (true)
@@ -350,7 +351,7 @@ bool tamDung(int tocDo)
         else
             std::this_thread::sleep_for(std::chrono::milliseconds(50));
     }
-    boardDelBlock(); // trả về trạng thái đầu vòng lặp; draw() tiếp theo sẽ vẽ đè xóa khung PAUSED
+    boardDelBlock(); // trả về trạng thái đầu vòng lặp; draw() tiếp theo sẽ vẽ đè xóa khung TAM DUNG
     return thoat;
 }
 // ===== Hết phần tạm dừng =====
@@ -390,7 +391,7 @@ int main()
                 break;
             if (c == 'p' || c == 'P')
             {
-                if (tamDung(tocDo)) // [TẠM DỪNG]
+                if (tamDung()) // [TẠM DỪNG]
                 {
                     c = 'q'; // thoát: để đoạn `if (c == 'q') break;` bên dưới thoát vòng lặp game
                     break;
@@ -406,7 +407,7 @@ int main()
             block2Board();
             int soHangXoa = removeLine();
             gameStats.addLines(soHangXoa);
-            tocDo -= 30 * soHangXoa;
+            tocDo = 500 - (gameStats.level - 1) * 30; // mỗi level nhanh hơn 30ms
             if (tocDo < 100)
                 tocDo = 100;
             if (!spawnBlock())
@@ -416,19 +417,16 @@ int main()
             }
         }
         block2Board();
-        draw(tocDo);
-        cout << "Score: " << gameStats.score
-             << "   Level: " << gameStats.level
-             << "   Lines: " << gameStats.lines << "    " << endl;
+        draw(gameStats.score, gameStats.level, gameStats.lines);
         std::this_thread::sleep_for(std::chrono::milliseconds(tocDo));
     }
     if (gameOver)
     {
         cout << "\033[2J\033[H";
-        cout << "=== GAME OVER ===" << endl;
-        cout << "Score: " << gameStats.score << endl;
-        cout << "Level: " << gameStats.level << endl;
-        cout << "Lines: " << gameStats.lines << endl;
+        cout << "=== KET THUC ===" << endl;
+        cout << "Diem: " << gameStats.score << endl;
+        cout << "Cap do: " << gameStats.level << endl;
+        cout << "So hang: " << gameStats.lines << endl;
         cout << "Nhan phim bat ky de thoat..." << endl;
         cout.flush();
         while (coPhimNhan() && docPhim() != 0)
