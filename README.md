@@ -49,9 +49,9 @@ c++ -std=c++17 -Isrc src/main.cpp src/board.cpp -o tetris
 - `w`: xoay khối theo chiều kim đồng hồ; khối O giữ nguyên.
 - `q`: thoát.
 
-Khối tự rơi, bắt đầu mỗi 500 ms. Mỗi hàng được xóa làm khối rơi nhanh hơn; cấp độ
-hiện tại được hiển thị trên màn hình. Trò chơi kết thúc khi không còn chỗ xuất hiện
-khối mới.
+Khối tự rơi, bắt đầu mỗi 500 ms. Cứ xóa đủ 10 hàng thì lên 1 cấp độ và khối rơi
+nhanh hơn 30 ms (nhanh nhất 100 ms). Điểm, cấp độ và số hàng đã xóa được hiển thị
+dưới bảng. Trò chơi kết thúc khi không còn chỗ xuất hiện khối mới.
 
 ## Mô hình khối
 
